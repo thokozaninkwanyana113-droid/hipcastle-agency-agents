@@ -197,3 +197,42 @@ test('playbooks reference view covers every service and tier', async () => {
     }
   }
 });
+
+test('every once-off package is fully invoiced on delivery, including services with no go-live step', async () => {
+  const services = (await call('GET', '/services')).data;
+  const onceTiers = [];
+  for (const s of services) for (const t of (await call('GET', `/services/${s.slug}`)).data.tiers) if (t.billing === 'once') onceTiers.push([s.slug, t]);
+  assert.ok(onceTiers.length >= 15);
+  // Work can't be marked done before the deposit is paid.
+  const unpaid = (await call('POST', '/orders', { token: client, body: { tier_id: onceTiers[0][1].id, brief: 'Unpaid order should not progress.' } })).data;
+  const first = (await call('GET', `/orders/${unpaid.id}`, { token: admin })).data.milestones.find((m) => m.stage !== 'onboarding');
+  assert.equal((await call('POST', `/orders/${unpaid.id}/milestones/${first.id}/complete`, { token: admin })).status, 409);
+  for (const [slug, tier] of onceTiers) {
+    const order = (await call('POST', '/orders', { token: client, body: { tier_id: tier.id, brief: `Balance check for ${slug} ${tier.tier} package.` } })).data;
+    const needsSignature = (await call('GET', `/orders/${order.id}/agreement`, { token: client })).status === 200;
+    if (needsSignature) await call('POST', `/orders/${order.id}/agreement/sign`, { token: client, body: { full_name: 'Naledi Khumalo', accept: true } });
+    await payFirstInvoice(order.id, client);
+    let d = (await call('GET', `/orders/${order.id}`, { token: admin })).data;
+    for (let guard = 0; guard < 40; guard++) {
+      const m = d.milestones.find((x) => x.status !== 'done');
+      if (!m) break;
+      if (m.requires_approval) {
+        await call('POST', `/orders/${order.id}/milestones/${m.id}/submit`, { token: admin, body: {} });
+        d = (await call('POST', `/orders/${order.id}/milestones/${m.id}/approve`, { token: client })).data;
+      } else d = (await call('POST', `/orders/${order.id}/milestones/${m.id}/complete`, { token: admin })).data;
+      d = (await call('GET', `/orders/${order.id}`, { token: admin })).data;
+    }
+    const billed = d.invoices.filter((i) => i.status !== 'void').reduce((s, i) => s + i.subtotal_cents, 0);
+    assert.equal(billed, tier.price_cents, `${slug}/${tier.tier}: billed ${billed} of ${tier.price_cents}`);
+  }
+});
+
+test('repair sweep issues missing balances for already-delivered projects', async () => {
+  const { repairMissingBalances } = await import('../src/pipeline.js');
+  const tier = await tierOf('testing', 'essential');
+  const order = (await call('POST', '/orders', { token: client, body: { tier_id: tier.id, brief: 'Delivered before the balance fix existed.' } })).data;
+  db.prepare("UPDATE orders SET status = 'completed', delivered_at = datetime('now') WHERE id = ?").run(order.id);
+  assert.equal(repairMissingBalances(), 1);
+  assert.equal(repairMissingBalances(), 0, 'idempotent');
+  assert.ok(db.prepare("SELECT 1 FROM invoices WHERE order_id = ? AND description LIKE 'Balance%'").get(order.id));
+});
