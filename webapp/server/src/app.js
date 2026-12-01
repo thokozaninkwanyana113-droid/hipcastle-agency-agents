@@ -16,6 +16,7 @@ import operatorAdmin from './routes/operator.js';
 import designRoutes from './routes/design.js';
 import engagementRoutes from './routes/engagements.js';
 import draftRoutes from './routes/drafts.js';
+import { servePreview } from './delivery/preview.js';
 import { metricsMiddleware, recordError } from './events.js';
 import { db } from './db.js';
 import { canonicalHostRedirect, canonicalUrl } from './urls.js';
@@ -33,7 +34,7 @@ export function createApp() {
       useDefaults: true,
       directives: {
         'script-src': ["'self'", 'https://challenges.cloudflare.com'],
-        'frame-src': ['https://challenges.cloudflare.com', 'https://cal.com', 'https://app.cal.com', 'https://calendly.com'],
+        'frame-src': ["'self'", 'https://challenges.cloudflare.com', 'https://cal.com', 'https://app.cal.com', 'https://calendly.com'],
         'connect-src': ["'self'", 'https://challenges.cloudflare.com'],
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
@@ -91,6 +92,7 @@ export function createApp() {
   app.use('/api/design', designRoutes);
   app.use('/api/engagements', engagementRoutes);
   app.use('/api/drafts', draftRoutes);
+  app.get('/p/:id/:token/:file', servePreview);
   app.use('/api/admin/integrations', integrationsAdmin);
   app.use('/api/admin/operator', operatorAdmin);
   app.use('/api', integrationRoutes);

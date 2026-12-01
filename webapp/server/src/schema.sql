@@ -563,6 +563,7 @@ CREATE TABLE IF NOT EXISTS deliverable_drafts (
   order_id      INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   milestone_id  INTEGER NOT NULL REFERENCES milestones(id) ON DELETE CASCADE,
   agent_slug    TEXT,
+  kind          TEXT NOT NULL DEFAULT 'document' CHECK (kind IN ('document','site')),
   status        TEXT NOT NULL DEFAULT 'generating' CHECK (status IN ('generating','ready','failed','sent','discarded')),
   title         TEXT NOT NULL,
   body          TEXT,                       -- Markdown
@@ -582,6 +583,13 @@ CREATE TABLE IF NOT EXISTS deliverable_drafts (
   sent_at       TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_drafts_order ON deliverable_drafts(order_id, milestone_id, id);
+-- Files of a website-prototype draft (static HTML/CSS, previewed in a sandbox)
+CREATE TABLE IF NOT EXISTS draft_files (
+  draft_id  INTEGER NOT NULL REFERENCES deliverable_drafts(id) ON DELETE CASCADE,
+  path      TEXT NOT NULL,
+  content   TEXT NOT NULL,
+  PRIMARY KEY (draft_id, path)
+);
 
 -- Connected third-party services (e.g. Xero). Tokens are encrypted (AES-256-GCM) with a key derived from JWT_SECRET.
 CREATE TABLE IF NOT EXISTS integrations (

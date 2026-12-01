@@ -59,6 +59,7 @@ const MIGRATIONS = {
     payfast_token: 'TEXT', autopay_status: 'TEXT', autopay_amount_cents: 'INTEGER', autopay_since: 'TEXT',
   },
   tickets: { care_order_id: 'INTEGER' },
+  deliverable_drafts: { kind: "TEXT NOT NULL DEFAULT 'document'" },
   testimonials: {
     company: 'TEXT', location: 'TEXT', service_id: 'INTEGER', user_id: 'INTEGER', email: 'TEXT',
     status: "TEXT NOT NULL DEFAULT 'approved'", is_featured: 'INTEGER NOT NULL DEFAULT 0', created_at: 'TEXT',

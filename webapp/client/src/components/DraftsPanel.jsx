@@ -2,7 +2,7 @@
 // writes a first draft; a person reviews, edits and sends it. Client: the documents sent to them.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api.js';
+import { api, getToken } from '../api.js';
 import { useFetch } from '../useFetch.js';
 import { dateTime } from '../format.js';
 import Markdown from './Markdown.jsx';
@@ -10,6 +10,42 @@ import { ErrorBox, Field } from './ui.jsx';
 
 const MARKER = /\[(VERIFY|CLIENT INPUT)\b[^\]]*\]/gi;
 const STATUS = { generating: ['✍️ Writing…', 'pending'], ready: ['Ready to review', 'in_progress'], failed: ['Failed', 'cancelled'], sent: ['Sent to client', 'paid'] };
+
+const zip = async (draft) => {
+  const res = await fetch(`/api/drafts/${draft.id}/zip`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await res.blob()), download: `${draft.title.replace(/[^\w-]+/g, '-').toLowerCase()}.zip` });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/** Website prototype: live preview, per-file editing, ZIP hand-off. */
+function SiteFiles({ draft, onSaved }) {
+  const { data, reload } = useFetch(`/drafts/${draft.id}`);
+  const [file, setFile] = useState('index.html');
+  const [text, setText] = useState(null);
+  const [err, setErr] = useState(null);
+  const [v, setV] = useState(0);
+  if (!data?.files) return null;
+  const current = data.files.find((f) => f.path === file) || data.files[0];
+  const editable = draft.status === 'ready';
+  const save = async () => {
+    setErr(null);
+    try { await api(`/drafts/${draft.id}/files/${current.path}`, { method: 'PUT', body: { content: text ?? current.content } }); setText(null); setV(v + 1); reload(); onSaved(); } catch (e) { setErr(e); }
+  };
+  return (
+    <div className="site-draft">
+      <div className="form__actions">
+        <a className="btn btn--ghost btn--sm" href={data.preview_url} target="_blank" rel="noreferrer">Open preview in a new tab</a>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => zip(draft)}>Download ZIP</button>
+        <span className="muted small">Static HTML/CSS prototype · {data.files.length} file(s) · scripts are removed for safety</span>
+      </div>
+      <iframe key={v} title="Prototype preview" className="site-draft__frame" src={`${data.preview_url}`} sandbox="allow-popups" />
+      <div className="site-draft__tabs">{data.files.map((f) => <button key={f.path} type="button" className={`chip ${f.path === current.path ? 'chip--active' : ''}`} onClick={() => { setFile(f.path); setText(null); }}>{f.path}</button>)}</div>
+      <textarea className="input draft-editor__text" rows={16} value={text ?? current.content} disabled={!editable} onChange={(e) => setText(e.target.value)} />
+      <ErrorBox error={err} />
+      {editable && text !== null && <button type="button" className="btn btn--ghost btn--sm" onClick={save}>Save {current.path}</button>}
+    </div>
+  );
+}
 
 function Editor({ draft, onSaved, onClose }) {
   const [title, setTitle] = useState(draft.title);
@@ -37,6 +73,8 @@ function Editor({ draft, onSaved, onClose }) {
           <ul>{[...new Set(markers)].slice(0, 8).map((m) => <li key={m}><code>{m}</code></li>)}</ul>
         </div>
       )}
+      {draft.kind === 'site' && <SiteFiles draft={draft} onSaved={onSaved} />}
+      {draft.kind === 'site' && <p className="muted small">Design notes for the reviewer and client{markers.length ? '' : ' — placeholders inside the pages also block sending'}:</p>}
       {preview ? <div className="deliverable"><Markdown source={body} /></div> : (
         <>
           <Field label="Title"><input className="input" value={title} disabled={!editable} onChange={(e) => setTitle(e.target.value)} /></Field>
@@ -82,7 +120,7 @@ function StaffDrafts({ order }) {
   return (
     <section className="card drafts-panel" aria-labelledby="drafts-h">
       <h2 id="drafts-h">✍️ AI-drafted deliverables</h2>
-      <p className="muted small">Each document milestone’s specialist agent writes a complete first draft from the brief, onboarding answers, earlier work and connected reports, researching the web where useful. You review and edit; nothing reaches the client until you send it. {data.auto ? 'Drafts start automatically when you start a milestone.' : 'Automatic drafting is off (Settings).'} {data.used}/{data.limit} drafts used.</p>
+      <p className="muted small">Each document milestone’s specialist agent writes a complete first draft from the brief, onboarding answers, earlier work and connected reports — auditing the client’s website and researching the web where useful. Design and prototype milestones get a clickable multi-page website prototype. You review and edit; nothing reaches the client until you send it. {data.auto ? 'Drafts start automatically when you start a milestone.' : 'Automatic drafting is off (Settings).'} {data.used}/{data.limit} drafts used.</p>
       {!data.available && <p className="alert alert--info small">Add <code>ANTHROPIC_API_KEY</code> on the server to switch on drafting.</p>}
       <ErrorBox error={err} />
       <table className="table drafts-table">
@@ -92,7 +130,7 @@ function StaffDrafts({ order }) {
           const [label, cls] = d ? STATUS[d.status] || [d.status, 'pending'] : ['—', ''];
           return (
             <tr key={m.id}>
-              <td><strong>{m.title}</strong>{m.cycle ? <small className="muted"> · month {m.cycle}</small> : null}<small>{m.deliverable}</small>
+              <td><strong>{m.title}</strong>{m.kind === 'site' && <span className="tag">website prototype</span>}{m.cycle ? <small className="muted"> · month {m.cycle}</small> : null}<small>{m.deliverable}</small>
                 {m.client_feedback && m.status === 'changes_requested' && <small className="text-error">Client asked for changes: “{m.client_feedback.slice(0, 140)}”</small>}</td>
               <td>{d ? <><span className={`status status--${cls}`}>{label}</span><small className="muted">{dateTime(d.updated_at + 'Z')}</small>{d.status === 'failed' && <small className="text-error">{d.error}</small>}</> : <span className="muted small">Not drafted</span>}</td>
               <td className="drafts-table__actions">
@@ -124,8 +162,6 @@ function ClientDocuments({ order }) {
   );
 }
 
-const DRAFT_SERVICES = ['marketing', 'academic', 'sales', 'strategy'];
 export default function DraftsPanel({ order, isStaff }) {
-  if (!DRAFT_SERVICES.includes(order.service_slug)) return null;
   return isStaff ? <StaffDrafts order={order} /> : <ClientDocuments order={order} />;
 }
