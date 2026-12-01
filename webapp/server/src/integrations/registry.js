@@ -5,6 +5,7 @@ import { metaAdsConfigured, whatsappConfigured } from './meta.js';
 import { m365Configured } from './m365.js';
 import { recraftConfigured } from '../design/recraft.js';
 import { figmaConfigured } from '../design/figma.js';
+import { netlifyConfigured } from './netlify.js';
 
 export function registry() {
   return [
@@ -33,6 +34,15 @@ export function registry() {
     { id: 'etenders', name: 'National Treasury eTenders', services: ['Sales & Tenders'], configured: true, cost: 'Free (public data)',
       what: 'Collects new government tenders daily and matches them to each Sales & Tenders client’s keywords; the team gets a daily digest of matches.', env: [],
       setup: ['Add tender keywords on the client’s engagement (e.g. “security, cleaning, Gauteng”).'] },
+    { id: 'facebook_pages', name: 'Facebook Page publishing', services: ['Digital Marketing & SEO', 'Paid Advertising'], configured: Boolean(process.env.META_ACCESS_TOKEN), cost: 'Free',
+      what: 'Publishes social posts from approved content deliverables to the client’s Facebook Page at the planned times. Only posts the client approved and the team scheduled; cancellable until published.', env: ['META_ACCESS_TOKEN'],
+      setup: ['The client adds your Business (Meta Business Suite) as a partner on their Page with “Create content” access.', 'Assign the Page to your system user, and include pages_manage_posts and pages_read_engagement in its token.', 'Add the Page ID on the engagement.'] },
+    { id: 'meta_ads_write', name: 'Meta ad changes (pause, resume, daily budget)', services: ['Paid Advertising'], configured: Boolean(process.env.META_ACCESS_TOKEN) && process.env.META_ADS_WRITE === 'on', cost: 'Free (spend is the client’s)',
+      what: 'Applies ad changes the agent proposed and the CLIENT approved, one by one: pause, resume, or a new campaign daily budget — never above the monthly cap agreed with that client. Budgets are read back and reverted if Meta stored a different amount.', env: ['META_ACCESS_TOKEN (with ads_management)', 'META_ADS_WRITE=on (GitHub variable — off by default)'],
+      setup: ['Give your system user “Manage campaigns” on the client’s ad account and include ads_management in its token.', 'Set the agreed monthly ad cap on the engagement.', 'Set the repository variable META_ADS_WRITE to on.'] },
+    { id: 'netlify', name: 'Netlify (website go-live)', services: ['Software Engineering', 'Design & Brand'], configured: netlifyConfigured(), cost: 'Free tier for small sites',
+      what: 'Deploys an approved website prototype live in one click (HTTPS included) and re-deploys updates to the same site. Point the client’s domain at it in Netlify when ready.', env: ['NETLIFY_TOKEN'],
+      setup: ['app.netlify.com → User settings → Applications → Personal access tokens → New token.'] },
     { id: 'recraft', name: 'Recraft (AI logo concepts)', services: ['Design & Brand'], configured: recraftConfigured(), cost: '≈ US$0.08 per vector concept', what: 'Vector logo concepts in the design studio.', env: ['RECRAFT_API_TOKEN'], setup: ['recraft.ai → API → create a token and buy units.'] },
     { id: 'figma', name: 'Figma', services: ['Design & Brand', 'Product'], configured: figmaConfigured(), cost: 'Free (your Figma plan)', what: 'Link design files to engagements and import frames into the design studio.', env: ['FIGMA_TOKEN'], setup: ['Figma → Settings → Security → Personal access tokens (File content: read-only).'] },
   ];

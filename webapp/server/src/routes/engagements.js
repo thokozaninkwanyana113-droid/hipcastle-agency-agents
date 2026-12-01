@@ -37,15 +37,18 @@ r.put('/:orderId/links', staffOnly, body(z.object({
   ga4_property: opt(z.string().trim().regex(/^\d{6,12}$/, 'The numeric GA4 property ID (Admin → Property details)')),
   meta_ad_account: opt(z.string().trim().refine(adAccountOk, 'The numeric ad account ID')),
   tender_keywords: opt(z.string().trim().max(300)),
+  fb_page_id: opt(z.string().trim().regex(/^\d{5,25}$/, 'The numeric Facebook Page ID (Page → About → Page transparency)')),
+  ad_monthly_cap_rand: z.union([z.literal(''), z.coerce.number().int().min(0).max(10_000_000)]).optional(),
 })), (req, res) => {
   const o = loadOrder(req, res); if (!o) return;
   const cur = linksOf(o.id);
   const v = (k) => (req.body[k] === undefined ? cur[k] ?? null : req.body[k] || null);
-  db.prepare(`INSERT INTO engagement_links (order_id, site_url, github_repo, gsc_property, ga4_property, meta_ad_account, tender_keywords) VALUES (?, ?, ?, ?, ?, ?, ?)
+  db.prepare(`INSERT INTO engagement_links (order_id, site_url, github_repo, gsc_property, ga4_property, meta_ad_account, tender_keywords, fb_page_id, ad_monthly_cap_rand) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(order_id) DO UPDATE SET site_url = excluded.site_url, github_repo = excluded.github_repo, gsc_property = excluded.gsc_property, ga4_property = excluded.ga4_property,
-    meta_ad_account = excluded.meta_ad_account, tender_keywords = excluded.tender_keywords, updated_at = datetime('now')`)
-    .run(o.id, v('site_url'), v('github_repo'), v('gsc_property'), v('ga4_property'), String(v('meta_ad_account') || '').replace(/^act_/, '') || null, v('tender_keywords'));
-  logEvent('integration.links', `${o.reference}: integrations updated by ${req.user.name}`, { actor: req.user.id, ref: o.reference });
+    meta_ad_account = excluded.meta_ad_account, tender_keywords = excluded.tender_keywords, fb_page_id = excluded.fb_page_id, ad_monthly_cap_rand = excluded.ad_monthly_cap_rand, updated_at = datetime('now')`)
+    .run(o.id, v('site_url'), v('github_repo'), v('gsc_property'), v('ga4_property'), String(v('meta_ad_account') || '').replace(/^act_/, '') || null, v('tender_keywords'), v('fb_page_id'),
+      req.body.ad_monthly_cap_rand === undefined ? cur.ad_monthly_cap_rand ?? null : (req.body.ad_monthly_cap_rand === '' ? null : req.body.ad_monthly_cap_rand));
+  logEvent('integration.links', `${o.reference}: integrations updated by ${req.user.name}${req.body.ad_monthly_cap_rand !== undefined && req.body.ad_monthly_cap_rand !== cur.ad_monthly_cap_rand ? ` (monthly ad cap → R${req.body.ad_monthly_cap_rand || 'none'})` : ''}`, { actor: req.user.id, ref: o.reference, level: req.body.ad_monthly_cap_rand !== undefined ? 'warn' : 'info' });
   res.json(view(o, true));
 });
 

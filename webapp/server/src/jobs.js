@@ -16,6 +16,7 @@ import { syncAccounting } from './accounting/sync.js';
 import { runFollowUps } from './comms-jobs.js';
 import { scheduledRun as operatorRun } from './operator/agent.js';
 import { runIntegrationMonitor, runMailboxSync, runReports, runTenders } from './integrations/jobs.js';
+import { publishDuePosts } from './delivery/actions.js';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -129,6 +130,11 @@ const definitions = [
     id: 'mailbox-sync', name: 'Microsoft 365 inbox', every: 15 * MIN,
     description: 'Logs replies from leads and clients in the shared inbox against their records (only when Microsoft 365 is configured).',
     run: () => runMailboxSync(),
+  },
+  {
+    id: 'social-publishing', name: 'Social post publishing', every: 5 * MIN,
+    description: 'Publishes approved, scheduled social posts to clients’ Facebook Pages when they are due (only posts the client approved and the team scheduled).',
+    run: () => publishDuePosts(),
   },
   {
     id: 'chat-retention', name: 'Chat transcript retention', every: 24 * HOUR,

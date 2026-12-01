@@ -60,6 +60,8 @@
 | **Microsoft 365 inbox** | Logging client replies against their records | `M365_TENANT_ID`, `M365_CLIENT_ID`, `M365_CLIENT_SECRET`, `M365_MAILBOX` | Entra → App registration → Mail.Read (application) + admin consent; limit it to one mailbox |
 | **Recraft** | AI logo concepts | `RECRAFT_API_TOKEN` | recraft.ai → API (prepaid credits) |
 | **Figma** | Design file import | `FIGMA_TOKEN` | Figma → Settings → Security → personal access token (read-only) |
+| **Netlify** | Website go-live for approved prototypes | `NETLIFY_TOKEN` | app.netlify.com → User settings → Applications → Personal access tokens |
+| **Facebook Page publishing and Meta ad changes** | Approved posts and client-approved ad changes | `META_ACCESS_TOKEN` (add `pages_manage_posts`, `pages_read_engagement`, `ads_management`); **var** `META_ADS_WRITE=on` to allow ad changes | Meta Business Suite → System users. Set each client's Page ID and monthly ad cap on the engagement |
 | Website monitoring, eTenders | Care plans; tenders | none | Built in, already working |
 
 **Already set or automatic:**

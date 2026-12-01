@@ -1277,3 +1277,12 @@ html, body { overflow-x: clip; }
 .site-draft__frame--tall { height: 75vh; }
 .site-draft__tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
 .site-draft__tabs .chip { text-transform: none; }
+
+/* Phase 3: approved actions */
+.actions-block { margin-top: 1rem; }
+.actions-block h3 { margin-bottom: .4rem; }
+.actions-block--attention { border: 2px solid var(--gold, #f2b33d); border-radius: 12px; padding: 1rem; background: #fffaf0; }
+.action-row { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--line, #e5e7eb); }
+.action-row small { display: block; color: var(--muted, #6b7280); }
+.post-list { padding-left: 1.2rem; display: grid; gap: .75rem; }
+.post-list p { margin: .2rem 0; white-space: pre-wrap; }

@@ -11,6 +11,8 @@ export default function Deliverable() {
   const { id, draftId } = useParams();
   const { isStaff } = useAuth();
   const { data: d, error, loading } = useFetch(`/drafts/${draftId}`);
+  const { data: acts } = useFetch(`/actions/orders/${id}`);
+  const posts = (acts?.posts || []).filter((p) => String(p.draft_id) === String(draftId));
   if (loading && !d) return <Loader />;
   if (error) return <section className="section"><div className="container narrow"><ErrorBox error={error} /></div></section>;
   const download = () => {
@@ -32,6 +34,13 @@ export default function Deliverable() {
             <div className="form__actions no-print"><a className="btn btn--primary btn--sm" href={d.preview_url} target="_blank" rel="noreferrer">Open the prototype full screen</a>
               <span className="muted small">Click through the pages. It’s a design prototype — forms and buttons don’t send anything yet.</span></div>
             <iframe title="Website prototype" className="site-draft__frame site-draft__frame--tall" src={d.preview_url} sandbox="allow-popups" />
+          </div>
+        )}
+        {posts.length > 0 && (
+          <div className="card">
+            <h2>Posts for your Facebook Page</h2>
+            <p className="small muted">{isStaff ? 'Scheduled from the engagement page once the client approves.' : 'Approving this deliverable approves these posts. We then schedule them on your Page at these times (SAST), and can still cancel any before it goes out.'}</p>
+            <ol className="post-list">{posts.map((p) => <li key={p.id}><small className="muted">{new Date(`${p.publish_at.replace(' ', 'T')}Z`).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small><p>{p.text}</p>{p.link && <small>{p.link}</small>}</li>)}</ol>
           </div>
         )}
         <article className="card deliverable"><Markdown source={d.body} />
