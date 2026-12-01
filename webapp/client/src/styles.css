@@ -1272,3 +1272,8 @@ html, body { overflow-x: clip; }
   .deliverable-page { padding: 0; }
   .deliverable { border: 0; box-shadow: none; padding: 0; }
 }
+.site-draft { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.site-draft__frame { width: 100%; height: 480px; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; background: #fff; }
+.site-draft__frame--tall { height: 75vh; }
+.site-draft__tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.site-draft__tabs .chip { text-transform: none; }

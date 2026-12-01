@@ -23,10 +23,17 @@ export default function Deliverable() {
       <div className="container narrow">
         <nav className="breadcrumb no-print"><Link to={`/portal/orders/${id}`}>Engagement</Link> / <span>{d.milestone_title}</span></nav>
         <div className="form__actions no-print">
-          <button className="btn btn--primary btn--sm" onClick={() => window.print()}>Print / save as PDF</button>
-          <button className="btn btn--ghost btn--sm" onClick={download}>Download (.md)</button>
+          {d.kind !== 'site' && <button className="btn btn--primary btn--sm" onClick={() => window.print()}>Print / save as PDF</button>}
+          <button className="btn btn--ghost btn--sm" onClick={download}>Download notes (.md)</button>
           {!isStaff && <Link className="btn btn--ghost btn--sm" to={`/portal/orders/${id}#delivery-h`}>Approve or request changes</Link>}
         </div>
+        {d.kind === 'site' && d.preview_url && (
+          <div className="card site-draft">
+            <div className="form__actions no-print"><a className="btn btn--primary btn--sm" href={d.preview_url} target="_blank" rel="noreferrer">Open the prototype full screen</a>
+              <span className="muted small">Click through the pages. It’s a design prototype — forms and buttons don’t send anything yet.</span></div>
+            <iframe title="Website prototype" className="site-draft__frame site-draft__frame--tall" src={d.preview_url} sandbox="allow-popups" />
+          </div>
+        )}
         <article className="card deliverable"><Markdown source={d.body} />
           {d.sources?.length > 0 && (<><h2>Sources</h2><ol className="small">{d.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ol></>)}
           <p className="deliverable__credit small">Prepared by Hipcastle Agency{d.sent_at ? ` · ${date(d.sent_at)}` : ''}. Researched and drafted with AI assistance{d.agent_name ? ` (${d.agent_name})` : ''}, then reviewed{d.reviewer_name ? ` and approved by ${d.reviewer_name}` : ''}.</p>

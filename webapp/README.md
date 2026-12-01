@@ -265,9 +265,9 @@ Every service page leads with an **answer-first summary**: one 40–90-word para
 
 **Markdown for AI.** Every service has a clean Markdown version at `/services/<slug>.md`. It is linked with `rel="alternate" type="text/markdown"` and listed in `llms.txt`.
 
-## AI-drafted deliverables (phase 1: text-heavy services)
+## AI-drafted deliverables
 
-On **Digital Marketing & SEO, Research & Insights, Sales & Tenders and Strategy** engagements, every milestone that produces a document is drafted by its specialist agent. Examples are audits, content calendars, monthly plans, content batches, KPI reports, research plans, insight reports, ICPs, sales playbooks, roadmaps, board packs and handover packs.
+Every milestone that produces a document (phase 1 covered Marketing & SEO, Research, Sales & Tenders and Strategy; phase 2 covers every service, below) is drafted by its specialist agent. Examples are audits, content calendars, monthly plans, content batches, KPI reports, research plans, insight reports, ICPs, sales playbooks, roadmaps, board packs and handover packs.
 
 **How it works**
 1. **Drafting.** When staff start a document milestone, its agent writes a complete first draft. You can also press **Draft it**, with optional guidance. The agent's profile from this repository is its persona, and it works from:
@@ -294,7 +294,42 @@ On **Digital Marketing & SEO, Research & Insights, Sales & Tenders and Strategy*
   - `DELIVERY_AI=off` to disable drafting
 - **Command Centre → Integrations → Settings:** "Draft automatically when a document milestone starts".
 
-**Not drafted:** action milestones such as publishing, workshops, CRM setup and coaching are still done by people. Design, Engineering and the other services get drafting in phase 2.
+### Phase 2: every service, agent tools and website prototypes
+
+**Coverage.** Document milestones on **all 14 services** are drafted, for example:
+- requirements, architecture decision records, QA and security reports
+- brand guidelines and design-system audits
+- ad audits and new ad variations
+- product opportunity maps, specs and roadmaps
+- project charters and plans
+- support processes and knowledge-base articles
+- game design documents and playtest reports
+- spatial UX specs
+- solution designs and runbooks
+- every monthly plan and KPI report
+
+**Hands-on work is never drafted:**
+- builds, go-live and payment setup
+- tracking and campaign builds
+- board and tooling setup
+- functional testing and test automation
+- game and XR builds, implementation
+- the design studio's concepts, refinement and final files
+
+**Tools the agents use:**
+| Tool | What it does |
+|---|---|
+| `audit_website` | Fetches the client's linked site, or any public URL such as a competitor's, and returns technical SEO (title, description, headings, canonical, structured data), accessibility basics (alt text, field labels), WhatsApp, phone and email links, security headers, response time and PageSpeed scores. It refuses private network addresses and checks each redirect. |
+| `refresh_report` | Fresh numbers from the client's connected Search Console, GA4, Meta ads, GitHub or PageSpeed. |
+| Claude **web search** and **web fetch** | Market and competitor research, with cited sources. |
+
+**Website prototypes.** Engineering's *Wireframes & UI design* and Design's *Clickable prototype* are built as a real multi-page static website: up to 8 HTML and CSS files, saved through a `write_file` tool.
+- **Safety:** scripts, event handlers, iframes and `javascript:` links are stripped, from the agent's output and from staff edits.
+- **Preview:** a signed, unguessable link at `/p/<draft>/<token>/index.html`, served with a sandboxing CSP (no scripts, opaque origin, `noindex`), so it can't reach the portal's session.
+- **Review:** staff click through the preview, edit any file, and download a ZIP to hand to the build team.
+- **Sending:** placeholders inside the pages block sending, just as they do in documents.
+- **Client view:** the prototype embedded in their portal, plus a full-screen link.
+- **Revisions** start from the previous version's files.
 
 ## Two-step sign-in (authenticator app)
 
