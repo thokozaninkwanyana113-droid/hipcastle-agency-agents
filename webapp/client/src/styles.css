@@ -1251,3 +1251,24 @@ html, body { overflow-x: clip; }
 .recovery { border: 2px dashed var(--gold, #f2b33d); border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; background: #fffaf0; }
 .recovery__codes { columns: 2; padding-left: 1.5rem; font-size: 1.05rem; }
 .recovery__codes li { margin-bottom: .35rem; }
+
+/* AI-drafted deliverables */
+.drafts-table td small { display: block; }
+.drafts-table__actions { min-width: 300px; }
+.drafts-table__gen { display: flex; gap: .4rem; margin-top: .4rem; }
+.drafts-table__gen .input { flex: 1; min-width: 0; }
+.draft-editor { margin-top: 1rem; border-top: 2px solid var(--line, #e5e7eb); padding-top: 1rem; }
+.draft-editor__bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .75rem; }
+.draft-editor__bar strong { flex: 1; }
+.draft-editor__text { font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.draft-editor__send { margin-top: 1rem; display: grid; gap: .6rem; }
+.deliverable { padding: 2rem 2.25rem; }
+.deliverable h1 { font-size: 1.9rem; margin-top: 0; }
+.deliverable table { margin: .75rem 0 1.25rem; }
+.deliverable__credit { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line, #e5e7eb); color: var(--muted, #6b7280); }
+.doc-list { padding-left: 1.1rem; }
+@media print {
+  .no-print, header, footer, .announcement, .whatsapp-float, .wa-float { display: none !important; }
+  .deliverable-page { padding: 0; }
+  .deliverable { border: 0; box-shadow: none; padding: 0; }
+}

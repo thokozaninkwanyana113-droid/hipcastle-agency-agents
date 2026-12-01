@@ -556,6 +556,33 @@ CREATE TABLE IF NOT EXISTS whatsapp_messages (
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- AI-drafted deliverables: a milestone's specialist agent writes the first draft; a person reviews,
+-- edits and sends it to the client (never sent automatically).
+CREATE TABLE IF NOT EXISTS deliverable_drafts (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id      INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  milestone_id  INTEGER NOT NULL REFERENCES milestones(id) ON DELETE CASCADE,
+  agent_slug    TEXT,
+  status        TEXT NOT NULL DEFAULT 'generating' CHECK (status IN ('generating','ready','failed','sent','discarded')),
+  title         TEXT NOT NULL,
+  body          TEXT,                       -- Markdown
+  sources       TEXT,                       -- JSON [{url, title}] from web search citations
+  instructions  TEXT,                       -- staff guidance for this draft
+  revision_of   INTEGER REFERENCES deliverable_drafts(id) ON DELETE SET NULL,
+  model         TEXT,
+  input_tokens  INTEGER,
+  output_tokens INTEGER,
+  searches      INTEGER,
+  truncated     INTEGER NOT NULL DEFAULT 0,
+  error         TEXT,
+  created_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  sent_at       TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_drafts_order ON deliverable_drafts(order_id, milestone_id, id);
+
 -- Connected third-party services (e.g. Xero). Tokens are encrypted (AES-256-GCM) with a key derived from JWT_SECRET.
 CREATE TABLE IF NOT EXISTS integrations (
   provider   TEXT PRIMARY KEY,

@@ -182,6 +182,8 @@ export const getMilestone = (orderId, mid) => row(db.prepare('SELECT * FROM mile
 export function startMilestone(m) {
   db.prepare("UPDATE milestones SET status = 'in_progress', started_at = COALESCE(started_at, datetime('now')) WHERE id = ?").run(m.id);
   syncOrder(m.order_id);
+  // Document milestones on text-heavy services get a first draft from their specialist agent.
+  import('./delivery/drafts.js').then((d) => d.onMilestoneStarted(m.id)).catch(() => {});
 }
 
 /** Staff hand a deliverable to the client. Approval-gated milestones wait for the client. */
@@ -204,7 +206,10 @@ export function completeMilestone(mid, actor, { url, note, silent = false } = {}
     db.prepare("UPDATE orders SET kickoff_at = datetime('now') WHERE id = ?").run(o.id);
     rebaseline(o.id, today());
   }
-  if (m.stage === 'launch') maybeIssueBalance(o.id);
+  // The 50% balance is due on delivery: at go-live, or — for services with no go-live step (reports,
+  // strategy, QA, research…) — when the handover starts.
+  const hasLaunch = db.prepare("SELECT 1 FROM milestones WHERE order_id = ? AND stage = 'launch'").get(o.id);
+  if (m.stage === 'launch' || (m.stage === 'handover' && !hasLaunch)) maybeIssueBalance(o.id);
   if (!silent) logEvent('pipeline.done', `${o.reference}: “${m.title}” completed`, { actor: actor?.id, ref: o.reference });
   syncOrder(o.id);
   return getMilestone(m.order_id, m.id);
@@ -258,6 +263,7 @@ export function maybeIssueBalance(orderId) {
 }
 
 function onProjectCompleted(orderId) {
+  maybeIssueBalance(orderId); // safety net: a delivered project is always fully invoiced
   const o = loadOrder(orderId);
   db.prepare("UPDATE orders SET delivered_at = COALESCE(delivered_at, datetime('now')) WHERE id = ?").run(orderId);
   logEvent('pipeline.completed', `${o.reference}: project delivered and closed`, { ref: o.reference });
@@ -324,9 +330,19 @@ export function boardData() {
 }
 
 /** Hourly watch: overdue work, clients to nudge, team digest. Returns a short summary. */
+/** Delivered projects that were never fully invoiced (e.g. before the handover rule existed). */
+export function repairMissingBalances() {
+  const missed = rows(db.prepare(`SELECT o.id FROM orders o WHERE o.pipeline_kind = 'project' AND (o.status = 'completed' OR o.delivered_at IS NOT NULL)
+    AND o.price_cents > (SELECT COALESCE(SUM(subtotal_cents), 0) FROM invoices i WHERE i.order_id = o.id AND i.status <> 'void')`).all());
+  for (const { id: oid } of missed) maybeIssueBalance(oid);
+  return missed.length;
+}
+
 export function watchPipelines() {
   const t = today();
   let flagged = 0, nudged = 0;
+  const repaired = repairMissingBalances();
+  if (repaired) logEvent('pipeline.balance_repaired', `${repaired} delivered project(s) were missing their balance invoice — issued now`, { level: 'warn' });
   const active = rows(db.prepare("SELECT id FROM orders WHERE status IN ('active','in_review')").all());
   for (const { id: oid } of active) {
     const o = loadOrder(oid);

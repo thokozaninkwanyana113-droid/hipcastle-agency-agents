@@ -259,6 +259,7 @@ r.post('/:id/milestones/:mid/submit', requireRole('admin', 'staff'), body(z.obje
 r.post('/:id/milestones/:mid/complete', requireRole('admin', 'staff'), (req, res) => {
   const o = loadOrder(req, res); if (!o) return;
   const m = loadMilestone(req, res, o); if (!m) return;
+  if (o.status === 'pending' && m.stage !== 'onboarding') return res.status(409).json({ error: 'Work starts once the deposit is paid' });
   if (m.status !== 'done') P.completeMilestone(m.id, req.user);
   res.json(detail(o));
 });
