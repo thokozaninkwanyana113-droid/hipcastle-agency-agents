@@ -20,6 +20,7 @@ const Portal = lazy(() => import('./pages/Portal.jsx'));
 const OrderDetail = lazy(() => import('./pages/OrderDetail.jsx'));
 const Account = lazy(() => import('./pages/Account.jsx'));
 const Security = lazy(() => import('./pages/Security.jsx'));
+const Deliverable = lazy(() => import('./pages/Deliverable.jsx'));
 const InvoiceView = lazy(() => import('./pages/InvoiceView.jsx'));
 const CommandCentre = lazy(() => import('./pages/admin/CommandCentre.jsx'));
 import Testimonials from './pages/Testimonials.jsx';
@@ -84,6 +85,7 @@ export default function App() {
           <Route path="/checkout/:tierId" element={<RequireAuth><Checkout /></RequireAuth>} />
           <Route path="/portal" element={<RequireAuth><Portal /></RequireAuth>} />
           <Route path="/portal/orders/:id" element={<RequireAuth><OrderDetail /></RequireAuth>} />
+          <Route path="/portal/orders/:id/deliverables/:draftId" element={<RequireAuth><Deliverable /></RequireAuth>} />
           <Route path="/portal/orders/:id/invoices/:invoiceId" element={<RequireAuth><InvoiceView /></RequireAuth>} />
           <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/account/security" element={<RequireAuth><Security /></RequireAuth>} />

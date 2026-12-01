@@ -15,6 +15,7 @@ import integrationRoutes, { integrationsAdmin } from './routes/integrations.js';
 import operatorAdmin from './routes/operator.js';
 import designRoutes from './routes/design.js';
 import engagementRoutes from './routes/engagements.js';
+import draftRoutes from './routes/drafts.js';
 import { metricsMiddleware, recordError } from './events.js';
 import { db } from './db.js';
 import { canonicalHostRedirect, canonicalUrl } from './urls.js';
@@ -89,6 +90,7 @@ export function createApp() {
   app.use('/api/support', supportRoutes);
   app.use('/api/design', designRoutes);
   app.use('/api/engagements', engagementRoutes);
+  app.use('/api/drafts', draftRoutes);
   app.use('/api/admin/integrations', integrationsAdmin);
   app.use('/api/admin/operator', operatorAdmin);
   app.use('/api', integrationRoutes);

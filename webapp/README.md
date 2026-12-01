@@ -265,6 +265,37 @@ Every service page leads with an **answer-first summary**: one 40–90-word para
 
 **Markdown for AI.** Every service has a clean Markdown version at `/services/<slug>.md`. It is linked with `rel="alternate" type="text/markdown"` and listed in `llms.txt`.
 
+## AI-drafted deliverables (phase 1: text-heavy services)
+
+On **Digital Marketing & SEO, Research & Insights, Sales & Tenders and Strategy** engagements, every milestone that produces a document is drafted by its specialist agent. Examples are audits, content calendars, monthly plans, content batches, KPI reports, research plans, insight reports, ICPs, sales playbooks, roadmaps, board packs and handover packs.
+
+**How it works**
+1. **Drafting.** When staff start a document milestone, its agent writes a complete first draft. You can also press **Draft it**, with optional guidance. The agent's profile from this repository is its persona, and it works from:
+   - the client's brief and onboarding answers, fenced as untrusted text
+   - earlier deliverables sent to this client
+   - live figures from connected Search Console, GA4 and Meta reports
+   - web research (Claude web search, which produces a cited Sources list)
+2. **Marking uncertainty.** The agent must never invent facts, figures, competitors or results. Anything to check is marked `[VERIFY: …]`, and anything only the client can supply (interviews, internal data) is marked `[CLIENT INPUT: …]`, together with the guides and templates for collecting it.
+3. **Review.** Staff review and edit the draft in the engagement's **AI-drafted deliverables** panel. A draft **can't be sent** while any marker remains, or until the reviewer confirms they've read and checked it.
+4. **Sending.** **Send to client for approval** submits the milestone through the normal approval flow. The client reads it in the portal at `/portal/orders/:id/deliverables/:draftId`, where they can print or save it as PDF or download it. The credit line says it was AI-assisted and names the reviewer.
+5. **Revisions.** If the client asks for changes, **Revise with feedback** redrafts with the previous version and the client's comments.
+
+**Safety and cost**
+- Passwords, card and ID numbers are scrubbed from the prompt and the output.
+- Clients only ever see sent drafts. Prompts, token counts and reviewer instructions stay internal.
+- Limits: `DELIVERY_MAX_DRAFTS` per engagement (default 30) and `DELIVERY_MAX_DRAFTS_PER_DAY` (default 60).
+
+**Settings**
+- **Environment:**
+  - `ANTHROPIC_API_KEY` (required)
+  - `DELIVERY_MODEL` (default `claude-opus-5-5`)
+  - `DELIVERY_EFFORT` (default `high`)
+  - `DELIVERY_WEB_SEARCH=off` to disable research
+  - `DELIVERY_AI=off` to disable drafting
+- **Command Centre → Integrations → Settings:** "Draft automatically when a document milestone starts".
+
+**Not drafted:** action milestones such as publishing, workshops, CRM setup and coaching are still done by people. Design, Engineering and the other services get drafting in phase 2.
+
 ## Two-step sign-in (authenticator app)
 
 Every account can turn on two-step sign-in at **Account → Security**. It's **required for admin and staff**. A team account without it can only open its Security page until it's set up. You can switch this rule off in Command Centre → Integrations → Settings, but it's on by default.

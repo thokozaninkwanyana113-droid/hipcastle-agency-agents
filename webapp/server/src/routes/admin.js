@@ -309,6 +309,7 @@ r.put('/settings', requireRole('admin'), body(z.object({
   agreement_for_retainers: z.boolean(),
   secure_share_hint: z.string().trim().min(20).max(300),
   staff_mfa_required: z.boolean(),
+  auto_drafts: z.boolean(),
   operator_enabled: z.boolean(),
   operator_autonomy: z.enum(['suggest', 'assist']),
   operator_focus: z.string().trim().max(500),

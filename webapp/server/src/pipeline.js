@@ -182,6 +182,8 @@ export const getMilestone = (orderId, mid) => row(db.prepare('SELECT * FROM mile
 export function startMilestone(m) {
   db.prepare("UPDATE milestones SET status = 'in_progress', started_at = COALESCE(started_at, datetime('now')) WHERE id = ?").run(m.id);
   syncOrder(m.order_id);
+  // Document milestones on text-heavy services get a first draft from their specialist agent.
+  import('./delivery/drafts.js').then((d) => d.onMilestoneStarted(m.id)).catch(() => {});
 }
 
 /** Staff hand a deliverable to the client. Approval-gated milestones wait for the client. */

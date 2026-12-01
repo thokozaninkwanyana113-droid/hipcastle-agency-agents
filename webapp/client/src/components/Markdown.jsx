@@ -1,4 +1,4 @@
-// Minimal, safe Markdown renderer for agent profiles (no raw HTML is ever injected).
+// Minimal, safe Markdown renderer for agent profiles and deliverables (no raw HTML is ever injected).
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -56,6 +56,21 @@ export default function Markdown({ source }) {
       out.push(<List key={i}>{items.map((t, j) => <li key={j}>{inline(t, `${i}-${j}`)}</li>)}</List>);
       continue;
     }
+    // Tables: | a | b | header row, a |---| separator, then rows.
+    if (/^\s*\|.*\|\s*$/.test(line) && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || '')) {
+      const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const head = cells(line);
+      i += 2;
+      const body = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) body.push(cells(lines[i++]));
+      out.push(
+        <div key={i} className="table-wrap"><table className="table">
+          <thead><tr>{head.map((h, j) => <th key={j}>{inline(h, `${i}-h${j}`)}</th>)}</tr></thead>
+          <tbody>{body.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}>{inline(c, `${i}-${k}-${j}`)}</td>)}</tr>)}</tbody>
+        </table></div>,
+      );
+      continue;
+    }
     if (line.startsWith('>')) {
       out.push(<blockquote key={i}>{inline(line.replace(/^>\s?/, ''), i)}</blockquote>);
       i++;
@@ -63,7 +78,7 @@ export default function Markdown({ source }) {
     }
     if (/^---+$/.test(line.trim()) || !line.trim()) { i++; continue; }
     const para = [];
-    while (i < lines.length && lines[i].trim() && !/^(#|```|\s*[-*]\s|\s*\d+\.\s|>)/.test(lines[i])) para.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !/^(#|```|\s*[-*]\s|\s*\d+\.\s|>|\s*\|)/.test(lines[i])) para.push(lines[i++]);
     if (para.length) out.push(<p key={i}>{inline(para.join(' '), i)}</p>);
     else i++;
   }
