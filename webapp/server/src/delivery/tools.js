@@ -7,6 +7,7 @@ import { rawFetch } from '../integrations/http.js';
 import { pageSpeed } from '../integrations/google.js';
 import { linksOf, PROVIDERS, refreshReport } from '../integrations/reports.js';
 import { db, row } from '../db.js';
+import { campaignsFor, proposeAdChange, saveSocialPosts } from './actions.js';
 
 // ---------------------------------------------------------------- audit_website
 async function fetchPublic(url, hops = 0) {
@@ -78,16 +79,26 @@ const T = {
     input_schema: { type: 'object', properties: { url: { type: 'string', description: 'https://… (defaults to the client\'s linked website)' } } } },
   refresh_report: { name: 'refresh_report', description: 'Fetch fresh numbers from one of the client\'s connected accounts. Only providers listed as connected in the context work.',
     input_schema: { type: 'object', required: ['provider'], properties: { provider: { type: 'string', enum: Object.keys(PROVIDERS) } } } },
+  save_social_posts: { name: 'save_social_posts', description: 'Save the social posts in this deliverable as a publishing schedule for the client\'s Facebook Page. Nothing is published until the client approves this deliverable and the team schedules them. Calling again replaces the saved posts.',
+    input_schema: { type: 'object', required: ['posts'], properties: { posts: { type: 'array', maxItems: 30, items: { type: 'object', required: ['text', 'publish_at'],
+      properties: { text: { type: 'string', description: 'The post exactly as it should appear' }, link: { type: 'string', description: 'Optional https:// link' }, publish_at: { type: 'string', description: 'YYYY-MM-DD HH:MM in SAST, during sensible hours' } } } } } } },
+  list_campaigns: { name: 'list_campaigns', description: 'List the campaigns in the client\'s connected Meta ad account with status and daily budget (rand), plus the account currency and the agreed monthly ad cap.',
+    input_schema: { type: 'object', properties: {} } },
+  propose_ad_change: { name: 'propose_ad_change', description: 'Propose one change to a Meta campaign for the client to approve: pause, resume, or set a new daily budget (campaign-level budgets only). The client approves each change; it must fit the agreed monthly cap.',
+    input_schema: { type: 'object', required: ['campaign_id', 'action', 'reason'], properties: { campaign_id: { type: 'string' }, action: { type: 'string', enum: ['pause', 'resume', 'set_daily_budget'] },
+      daily_budget_rand: { type: 'number' }, reason: { type: 'string', description: 'Why, in plain words with the data behind it' } } } },
   write_file: { name: 'write_file', description: `Save one file of the website prototype (static HTML or CSS — no JavaScript, it is stripped). Paths like index.html, about.html, services.html, contact.html, styles.css. Max ${SITE_LIMITS.files} files, ${SITE_LIMITS.bytes / 1000} KB each. Calling again with the same path replaces the file.`,
     input_schema: { type: 'object', required: ['path', 'content'], properties: { path: { type: 'string' }, content: { type: 'string' } } } },
 };
 
 /** Which custom tools an agent gets for this draft. */
-export function toolsFor(kind, orderId) {
+export function toolsFor(kind, orderId, serviceSlug = '') {
   const out = [T.audit_website];
   const l = linksOf(orderId);
   if (Object.values(PROVIDERS).some((p) => l[p.link] && p.ready())) out.push(T.refresh_report);
   if (kind === 'site') out.push(T.write_file);
+  if (kind === 'document' && ['marketing', 'paid-media'].includes(serviceSlug)) out.push(T.save_social_posts);
+  if (kind === 'document' && ['marketing', 'paid-media'].includes(serviceSlug) && l.meta_ad_account && process.env.META_ACCESS_TOKEN) out.push(T.list_campaigns, T.propose_ad_change);
   return out;
 }
 
@@ -106,6 +117,9 @@ export async function runTool(name, input, { orderId, draftId }) {
       const r = row(db.prepare('SELECT data FROM engagement_reports WHERE order_id = ? AND provider = ? AND error IS NULL ORDER BY id DESC LIMIT 1').get(orderId, input.provider));
       return r ? JSON.parse(r.data) : { error: 'No data returned' };
     }
+    if (name === 'save_social_posts') return saveSocialPosts(orderId, draftId, input?.posts);
+    if (name === 'list_campaigns') return await campaignsFor(orderId);
+    if (name === 'propose_ad_change') return await proposeAdChange(orderId, draftId, input);
     if (name === 'write_file') {
       const path = String(input?.path || '').toLowerCase().replace(/^\/+/, '');
       if (!SAFE_PATH.test(path)) return { error: 'Use a simple file name like index.html, about.html or styles.css' };

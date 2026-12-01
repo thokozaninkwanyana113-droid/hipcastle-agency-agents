@@ -60,6 +60,7 @@ const MIGRATIONS = {
   },
   tickets: { care_order_id: 'INTEGER' },
   deliverable_drafts: { kind: "TEXT NOT NULL DEFAULT 'document'" },
+  engagement_links: { fb_page_id: 'TEXT', netlify_site_id: 'TEXT', ad_monthly_cap_rand: 'INTEGER' },
   testimonials: {
     company: 'TEXT', location: 'TEXT', service_id: 'INTEGER', user_id: 'INTEGER', email: 'TEXT',
     status: "TEXT NOT NULL DEFAULT 'approved'", is_featured: 'INTEGER NOT NULL DEFAULT 0', created_at: 'TEXT',

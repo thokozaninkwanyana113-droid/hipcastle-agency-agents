@@ -331,6 +331,25 @@ Every milestone that produces a document (phase 1 covered Marketing & SEO, Resea
 - **Client view:** the prototype embedded in their portal, plus a full-screen link.
 - **Revisions** start from the previous version's files.
 
+### Phase 3: approved actions
+
+After a deliverable is **reviewed by staff, sent, and approved by the client**, the work can be carried out in the real world. Every action is logged.
+
+| Action | How it works | Guardrails |
+|---|---|---|
+| **Facebook Page posts** | Content agents (Marketing, Paid Advertising) save the posts in their deliverable as a schedule (`save_social_posts`). The client sees them on the deliverable page, and approving the deliverable approves them. Staff press **Schedule approved posts**, and the "Social post publishing" job publishes each one at its time (SAST). | The client approves the posts, and staff schedule them. Any post can be cancelled until it's published. Failures are recorded per post. |
+| **Meta ad changes** | Ads agents call `list_campaigns` and `propose_ad_change` (pause, resume, or a new campaign daily budget, with a reason). The **client approves or declines each change** in their portal; once approved, it's applied immediately. | Staff can't approve the client's spend. Anything that can raise spend must keep active daily budgets × 30.4 within the **monthly ad cap** set on the engagement; with no cap, increases are refused. ZAR accounts only for budgets. Budgets are read back from Meta and reverted if a different amount was stored. **Off until** the `META_ADS_WRITE` variable is `on`. |
+| **Website go-live** | When the client approves a website prototype, staff press **Deploy live**. The site is uploaded to Netlify as a ZIP and stays on that Netlify site; later deploys update it. | The client must have approved it, and no placeholders may remain. Netlify's limit is 3 deploys a minute and 100 a day. Attach the client's domain in Netlify when ready. |
+
+**Engagement links:** Facebook Page ID and the monthly ad cap (Results & monitoring → Linked accounts).
+
+**Secrets and variables:**
+- `META_ACCESS_TOKEN`: a system user token with `pages_manage_posts`, `pages_read_engagement` and `ads_management` (the client assigns their Page and ad account to your Business).
+- `META_ADS_WRITE=on`: a GitHub **variable**, off by default. To switch it off later, set it to `off`.
+- `NETLIFY_TOKEN`: a Netlify personal access token.
+
+**Not automated:** Instagram (needs images), LinkedIn (needs partner approval), Google Ads (needs a developer token), and creating new campaigns from scratch.
+
 ## Two-step sign-in (authenticator app)
 
 Every account can turn on two-step sign-in at **Account → Security**. It's **required for admin and staff**. A team account without it can only open its Security page until it's set up. You can switch this rule off in Command Centre → Integrations → Settings, but it's on by default.

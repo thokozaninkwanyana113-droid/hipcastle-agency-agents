@@ -489,6 +489,9 @@ CREATE TABLE IF NOT EXISTS engagement_links (
   ga4_property  TEXT,                     -- numeric property id
   meta_ad_account TEXT,                   -- numeric ad account id (without act_)
   tender_keywords TEXT,                   -- comma-separated (Sales & Tenders clients)
+  fb_page_id    TEXT,                     -- Facebook Page the agency may publish to (phase 3)
+  netlify_site_id TEXT,                   -- Netlify site that approved prototypes deploy to
+  ad_monthly_cap_rand INTEGER,            -- client-agreed maximum monthly ad spend (guardrail)
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS engagement_reports (
@@ -589,6 +592,53 @@ CREATE TABLE IF NOT EXISTS draft_files (
   path      TEXT NOT NULL,
   content   TEXT NOT NULL,
   PRIMARY KEY (draft_id, path)
+);
+
+-- Phase 3: approved actions. Each needs staff review AND client approval before it touches the real world.
+CREATE TABLE IF NOT EXISTS social_posts (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id     INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  draft_id     INTEGER REFERENCES deliverable_drafts(id) ON DELETE SET NULL,
+  platform     TEXT NOT NULL DEFAULT 'facebook' CHECK (platform IN ('facebook')),
+  text         TEXT NOT NULL,
+  link         TEXT,
+  publish_at   TEXT NOT NULL,              -- UTC 'YYYY-MM-DD HH:MM:SS'
+  status       TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed','approved','scheduled','published','failed','cancelled')),
+  external_id  TEXT,
+  error        TEXT,
+  approved_at  TEXT,
+  published_at TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_social_due ON social_posts(status, publish_at);
+CREATE TABLE IF NOT EXISTS ad_changes (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id     INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  draft_id     INTEGER REFERENCES deliverable_drafts(id) ON DELETE SET NULL,
+  campaign_id  TEXT NOT NULL,
+  campaign_name TEXT,
+  action       TEXT NOT NULL CHECK (action IN ('pause','resume','set_daily_budget')),
+  daily_budget_rand INTEGER,
+  previous_daily_budget_rand INTEGER,
+  reason       TEXT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed','applied','rejected','failed','cancelled')),
+  decided_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  decided_at   TEXT,
+  error        TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS site_deploys (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id     INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  draft_id     INTEGER NOT NULL REFERENCES deliverable_drafts(id) ON DELETE CASCADE,
+  provider     TEXT NOT NULL DEFAULT 'netlify',
+  site_id      TEXT,
+  deploy_id    TEXT,
+  url          TEXT,
+  status       TEXT NOT NULL CHECK (status IN ('live','failed')),
+  error        TEXT,
+  created_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 -- Connected third-party services (e.g. Xero). Tokens are encrypted (AES-256-GCM) with a key derived from JWT_SECRET.

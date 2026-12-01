@@ -94,6 +94,8 @@ const LINKS = [
   ['ga4_property', 'GA4 property ID', 'e.g. 312345678'],
   ['meta_ad_account', 'Meta ad account ID', 'e.g. 1234567890'],
   ['tender_keywords', 'Tender keywords', 'e.g. security, guarding, cleaning'],
+  ['fb_page_id', 'Facebook Page ID', 'For publishing approved posts (Page → About → Page transparency)'],
+  ['ad_monthly_cap_rand', 'Monthly ad cap (R)', 'Agreed with the client — ad changes can never exceed it'],
 ];
 
 export default function EngagementReports({ order, isStaff }) {
@@ -106,7 +108,7 @@ export default function EngagementReports({ order, isStaff }) {
   const entries = Object.entries(data.reports);
   if (!isStaff && !entries.some(([, r]) => r.data)) return null;
   const run = async (label, fn) => { setBusy(label); setErr(null); try { setData(await fn()); } catch (e) { setErr(e); } finally { setBusy(''); } };
-  const f = form || Object.fromEntries(LINKS.map(([k]) => [k, data.links[k] || '']));
+  const f = form || Object.fromEntries(LINKS.map(([k]) => [k, data.links[k] ?? '']));
 
   return (
     <section className="card engagement-reports" aria-labelledby="results-h">

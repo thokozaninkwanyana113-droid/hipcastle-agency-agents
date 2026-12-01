@@ -47,3 +47,59 @@ export async function sendWhatsappTemplate(to, template, params, lang = process.
   });
   return d.messages?.[0]?.id || null;
 }
+
+// ---------------------------------------------------------------- Phase 3: Page publishing and ad changes
+// The same system-user token works when the client has assigned their Page / ad account to the agency's
+// Business Manager with the right tasks (Pages: create content; ads: manage campaigns).
+export const metaPagesConfigured = () => Boolean(process.env.META_ACCESS_TOKEN);
+export const metaAdsWriteConfigured = () => Boolean(process.env.META_ACCESS_TOKEN) && process.env.META_ADS_WRITE === 'on';
+const auth = () => ({ Authorization: `Bearer ${process.env.META_ACCESS_TOKEN}` });
+const pageTokens = new Map();
+
+async function pageToken(pageId) {
+  const hit = pageTokens.get(pageId);
+  if (hit && hit.exp > Date.now()) return hit.token;
+  let token = process.env.META_ACCESS_TOKEN;
+  try {
+    const d = await getJson(`${GRAPH()}/${encodeURIComponent(pageId)}?fields=access_token`, { headers: auth(), label: 'Meta Pages' });
+    if (d.access_token) token = d.access_token;
+  } catch { /* fall back to the system-user token */ }
+  pageTokens.set(pageId, { token, exp: Date.now() + 30 * 60e3 });
+  return token;
+}
+
+/** Publish a text (and optional link) post on a Facebook Page. Returns the post id. */
+export async function publishPagePost(pageId, { message, link }) {
+  if (!/^\d{5,25}$/.test(String(pageId))) throw new Error('Invalid Facebook Page ID');
+  const token = await pageToken(pageId);
+  const d = await getJson(`${GRAPH()}/${pageId}/feed`, { method: 'POST', label: 'Facebook Page', headers: { Authorization: `Bearer ${token}` }, body: { message, ...(link && { link }) } });
+  if (!d.id) throw new Error('Facebook did not return a post id');
+  return d.id;
+}
+
+const accountId = (a) => String(a).replace(/^act_/, '');
+export async function adAccountCurrency(account) {
+  const d = await getJson(`${GRAPH()}/act_${accountId(account)}?fields=currency`, { headers: auth(), label: 'Meta Ads' });
+  return d.currency || null;
+}
+/** Campaigns with daily budgets in rand (Meta budgets are in the currency's minor unit: ZAR offset 100). */
+export async function listCampaigns(account) {
+  const q = new URLSearchParams({ fields: 'id,name,status,effective_status,daily_budget', limit: '100' });
+  const d = await getJson(`${GRAPH()}/act_${accountId(account)}/campaigns?${q}`, { headers: auth(), label: 'Meta Ads' });
+  return (d.data || []).map((c) => ({ id: String(c.id), name: c.name, status: c.status, effective_status: c.effective_status,
+    daily_budget_rand: c.daily_budget != null && c.daily_budget !== '' ? Number(c.daily_budget) / 100 : null }));
+}
+/** Change a campaign. Budget changes are read back and reverted if Meta stored a different amount. */
+export async function updateCampaign(campaignId, params) {
+  if (!/^\d{5,25}$/.test(String(campaignId))) throw new Error('Invalid campaign ID');
+  const prev = params.daily_budget ? await getJson(`${GRAPH()}/${campaignId}?fields=daily_budget`, { headers: auth(), label: 'Meta Ads' }) : null;
+  await getJson(`${GRAPH()}/${campaignId}`, { method: 'POST', label: 'Meta Ads', headers: auth(), body: params });
+  if (params.daily_budget) {
+    const now = await getJson(`${GRAPH()}/${campaignId}?fields=daily_budget`, { headers: auth(), label: 'Meta Ads' });
+    if (String(now.daily_budget) !== String(params.daily_budget)) {
+      if (prev?.daily_budget) await getJson(`${GRAPH()}/${campaignId}`, { method: 'POST', label: 'Meta Ads', headers: auth(), body: { daily_budget: String(prev.daily_budget) } }).catch(() => {});
+      throw new Error(`Meta stored a different budget (${now.daily_budget}) than requested (${params.daily_budget}); the previous budget was restored`);
+    }
+  }
+  return true;
+}

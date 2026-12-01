@@ -147,7 +147,7 @@ async function run(draftId) {
   const tools = [
     ...(WEB_SEARCH() ? [{ type: 'web_search_20260209', name: 'web_search', max_uses: 8, user_location: { type: 'approximate', country: 'ZA' } },
       { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 6 }] : []),
-    ...toolsFor(kind, o.id),
+    ...toolsFor(kind, o.id, o.service_slug),
   ];
   // Defence in depth: scrub passwords, card and ID numbers from everything sent to the model.
   const ask = kind === 'site' ? `Build the website prototype for "${m.deliverable}" now with write_file, then give your design notes.` : `Write the deliverable "${m.deliverable}" now.`;
@@ -193,6 +193,7 @@ async function run(draftId) {
   const title = (body.match(/^#\s+(.+)$/m)?.[1] || m.deliverable).slice(0, 200);
   db.prepare(`UPDATE deliverable_drafts SET status = 'ready', title = ?, body = ?, sources = ?, model = ?, input_tokens = ?, output_tokens = ?, searches = ?, truncated = ?,
     updated_at = datetime('now') WHERE id = ?`).run(title, body, JSON.stringify(sources), DELIVERY_MODEL, usage.input, usage.output, usage.searches, msg.stop_reason === 'max_tokens' ? 1 : 0, draftId);
+  import('./actions.js').then((a) => a.cancelStaleProposals(m.id, draftId)).catch(() => {});
   logEvent('delivery.drafted', `${o.reference}: ${agent.name} drafted “${m.title}”${kind === 'site' ? ` (${files} page file(s))` : ''} — ${usage.output} tokens${usage.searches ? `, ${usage.searches} searches` : ''}${usage.tools ? `, ${usage.tools} tool call(s)` : ''}`, { ref: o.reference });
 }
 

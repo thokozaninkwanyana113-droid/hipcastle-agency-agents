@@ -220,6 +220,8 @@ export function approveMilestone(m, actor) {
   const out = completeMilestone(m.id, actor, { silent: true });
   const o = loadOrder(m.order_id);
   logEvent('pipeline.approved', `${o.reference}: client approved “${m.title}”`, { actor: actor?.id, ref: o.reference });
+  // Phase 3: social posts in the approved deliverable become ready for the team to schedule.
+  import('./delivery/actions.js').then((a) => a.onMilestoneApproved(m.id)).catch(() => {});
   mail.deliverableResponse(o.id, m.id, 'approved');
   return out;
 }

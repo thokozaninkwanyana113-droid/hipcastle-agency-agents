@@ -3,6 +3,7 @@ import AgreementPanel from '../components/AgreementPanel.jsx';
 import DesignStudio from '../components/DesignStudio.jsx';
 import EngagementReports from '../components/EngagementReports.jsx';
 import DraftsPanel from '../components/DraftsPanel.jsx';
+import ActionsPanel from '../components/ActionsPanel.jsx';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
@@ -124,6 +125,7 @@ export default function OrderDetail() {
         )}
 
         {o.service_slug === 'design' && o.status !== 'cancelled' && <DesignStudio order={o} isStaff={isStaff} />}
+        {o.status !== 'cancelled' && o.status !== 'pending' && <ActionsPanel order={o} isStaff={isStaff} />}
         {o.status !== 'cancelled' && o.status !== 'pending' && <DraftsPanel order={o} isStaff={isStaff} />}
         {o.status !== 'cancelled' && o.status !== 'pending' && <EngagementReports order={o} isStaff={isStaff} />}
 
