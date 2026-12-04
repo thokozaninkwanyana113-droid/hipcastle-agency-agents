@@ -41,8 +41,10 @@ export const DEFAULT_SETTINGS = {
   ozow_enabled: true,
   jobs_disabled: [],
   comms_disabled: [],
-  staff_mfa_required: true,
-  auto_drafts: true,              // specialist agents draft text deliverables when a milestone starts       // admin & staff must use two-step sign-in
+  staff_mfa_required: true,       // admin & staff must use two-step sign-in
+  auto_drafts: true,              // specialist agents draft deliverables when a milestone starts
+  handbook_house: '',             // Specialist Handbook overrides ('' = built-in defaults)
+  handbook_sa: '',
   // The Operator (internal business-management agent)
   operator_enabled: true,
   operator_autonomy: 'suggest',              // suggest: everything needs approval · assist: internal drafts/tasks auto-approved (never emails or ad spend)

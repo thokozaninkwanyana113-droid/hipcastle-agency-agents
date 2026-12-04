@@ -67,6 +67,15 @@ function Editor({ draft, onSaved, onClose }) {
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPreview(!preview)}>{preview ? 'Edit' : 'Preview'}</button>
         <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>Close</button>
       </div>
+      {draft.review && (() => { let r; try { r = JSON.parse(draft.review); } catch { return null; }
+        const missing = r.checks.filter((c) => !c.met);
+        return (
+          <div className={`alert ${r.score >= 4 && !missing.length ? 'alert--success' : 'alert--info'} small self-review`}>
+            <strong>Self-review against the “{r.spec}” spec: {r.score}/5.</strong> {r.summary}
+            {missing.length > 0 && <ul>{missing.map((c) => <li key={c.item}>✗ {c.item}{c.note ? ` — ${c.note}` : ''}</li>)}</ul>}
+            {r.risks?.length > 0 && <><strong>Check these:</strong><ul>{r.risks.map((x) => <li key={x}>⚠ {x}</li>)}</ul></>}
+          </div>
+        ); })()}
       {markers.length > 0 && (
         <div className="alert alert--info small">
           <strong>{markers.length} item(s) to resolve before sending:</strong> replace each marker with checked facts or the client’s information.

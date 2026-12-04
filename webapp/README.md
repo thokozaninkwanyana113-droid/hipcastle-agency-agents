@@ -331,6 +331,25 @@ Every milestone that produces a document (phase 1 covered Marketing & SEO, Resea
 - **Client view:** the prototype embedded in their portal, plus a full-screen link.
 - **Revisions** start from the previous version's files.
 
+### Specialist Handbook: how the specialists are briefed
+
+Command Centre → **Specialist handbook**. Every specialist agent gets this briefing on every deliverable:
+
+| Layer | What it is | Who maintains it |
+|---|---|---|
+| **Persona** | The agent's profile from this repository (162 specialists) | Repository |
+| **House standards** | Voice, quality bar (specific, evidenced, prioritised, owner/effort/impact per recommendation), ethics and POPIA, formatting | Admins edit it in the Command Centre; it can be restored to the built-in version |
+| **SA business reference** | VAT, POPIA, CPA, ECTA, B-BBEE, CSD and tenders, CIPC, regulators, provinces, languages, channels, payments, the calendar | Admins edit it (always verify figures before quoting) |
+| **Deliverable spec** | 26 types (audit, KPI report, strategy, content batch, ads audit, ICP, sales playbook, tender, requirements, architecture, QA report, research report, handover…): purpose, must-include items and definition of done. All 208 draftable milestones map to a specific spec. | Code (`delivery/handbook.js`) |
+| **Lessons** | The team's memory. Clients' change requests become *proposed* lessons; staff rewrite them as general guidance and approve them. Approved lessons, global or per service and type, go into every matching briefing. | Staff |
+| **Client dossier** | Assembled automatically: brand kit (colours and fonts from a released design-studio kit), other engagements and documents for this client, and their past feedback and ratings (fenced as untrusted) | Automatic |
+
+The stable part (persona, house standards, SA reference, rules) is sent as a cached system block to keep repeat costs down. The spec and lessons come in a second block.
+
+**Self-review.** After drafting, a reviewer pass checks the draft against its spec and the house standards. It records a 1–5 score, what's met or missing, and risky claims (possibly invented, unsupported, generic, non-compliant). The human reviewer sees it in the editor; clients never do. A failed review never blocks the draft. Switch it off with `DELIVERY_SELF_REVIEW=off`; choose the model with `DELIVERY_REVIEW_MODEL`.
+
+The **Operator** is also briefed with the house standards.
+
 ### Phase 3: approved actions
 
 After a deliverable is **reviewed by staff, sent, and approved by the client**, the work can be carried out in the real world. Every action is logged.

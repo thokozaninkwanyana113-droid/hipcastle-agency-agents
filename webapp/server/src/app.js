@@ -17,6 +17,7 @@ import designRoutes from './routes/design.js';
 import engagementRoutes from './routes/engagements.js';
 import draftRoutes from './routes/drafts.js';
 import actionRoutes from './routes/actions.js';
+import handbookRoutes from './routes/handbook.js';
 import { servePreview } from './delivery/preview.js';
 import { metricsMiddleware, recordError } from './events.js';
 import { db } from './db.js';
@@ -94,6 +95,7 @@ export function createApp() {
   app.use('/api/engagements', engagementRoutes);
   app.use('/api/drafts', draftRoutes);
   app.use('/api/actions', actionRoutes);
+  app.use('/api/admin/handbook', handbookRoutes);
   app.get('/p/:id/:token/:file', servePreview);
   app.use('/api/admin/integrations', integrationsAdmin);
   app.use('/api/admin/operator', operatorAdmin);
