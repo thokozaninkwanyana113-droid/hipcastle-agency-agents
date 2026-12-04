@@ -578,6 +578,7 @@ CREATE TABLE IF NOT EXISTS deliverable_drafts (
   output_tokens INTEGER,
   searches      INTEGER,
   truncated     INTEGER NOT NULL DEFAULT 0,
+  review        TEXT,                       -- JSON self-review against the deliverable spec (staff only)
   error         TEXT,
   created_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
   reviewed_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -639,6 +640,20 @@ CREATE TABLE IF NOT EXISTS site_deploys (
   error        TEXT,
   created_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Specialist Handbook: lessons the team approved, fed into future drafts (team memory)
+CREATE TABLE IF NOT EXISTS specialist_lessons (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  service_slug TEXT,                        -- NULL = all services
+  spec_type    TEXT,                        -- NULL = all deliverable types
+  lesson       TEXT NOT NULL,
+  source       TEXT NOT NULL DEFAULT 'staff' CHECK (source IN ('staff','client_feedback','review')),
+  source_ref   TEXT,
+  status       TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('proposed','active','archived')),
+  created_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 -- Connected third-party services (e.g. Xero). Tokens are encrypted (AES-256-GCM) with a key derived from JWT_SECRET.

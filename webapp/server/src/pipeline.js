@@ -237,6 +237,8 @@ export function requestChanges(m, feedback, actor) {
   syncOrder(o.id);
   logEvent('pipeline.changes', `${o.reference}: client requested changes on “${m.title}” (round ${m.revisions_used + 1})`, { actor: actor?.id, ref: o.reference, level: 'warn' });
   mail.deliverableResponse(o.id, m.id, 'changes');
+  // Team memory: the client's change request becomes a proposed lesson for the Specialist Handbook.
+  import('./delivery/handbook.js').then((h) => h.proposeLessonFromFeedback(m, o.service_slug, feedback)).catch(() => {});
   return getMilestone(o.id, m.id);
 }
 

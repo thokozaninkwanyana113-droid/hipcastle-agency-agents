@@ -21,12 +21,13 @@ import Growth from './Growth.jsx';
 import Integrations from './Integrations.jsx';
 import Communications from './Communications.jsx';
 import Operator from './Operator.jsx';
+import Handbook from './Handbook.jsx';
 
 const NAV = [
   ['Monitor', [['', 'Overview', '📊'], ['operator', 'Operator', '🧭'], ['growth', 'Growth & acquisition', '📈'], ['system', 'System & processes', '🖥️'], ['activity', 'Activity log', '📜'], ['payments', 'Payments', '💳'], ['emails', 'Emails', '✉️'], ['communications', 'Communications plan', '📣']]],
   ['Operate', [['pipeline', 'Delivery pipeline', '🚦'], ['engagements', 'Engagements', '📁'], ['support', 'Support desk', '🎧'], ['care', 'Care plans', '🛟'], ['conversations', 'Assistant chats', '💬'], ['leads', 'Leads & CRM', '🎯'], ['clients', 'Users & clients', '👥'], ['invoices', 'Invoices', '🧾']]],
   ['Content', [['blog', 'Blog', '✍️'], ['testimonials', 'Testimonials', '⭐'], ['catalog', 'Services & pricing', '🏷️'], ['subscribers', 'Subscribers', '📬']]],
-  ['Configure', [['playbooks', 'Delivery playbooks', '📘'], ['integrations', 'Integrations', '🔌'], ['seo', 'SEO, AEO & GEO', '🔎'], ['settings', 'Settings', '⚙️']]],
+  ['Configure', [['handbook', 'Specialist handbook', '🧠'], ['playbooks', 'Delivery playbooks', '📘'], ['integrations', 'Integrations', '🔌'], ['seo', 'SEO, AEO & GEO', '🔎'], ['settings', 'Settings', '⚙️']]],
 ];
 
 export default function CommandCentre() {
@@ -62,6 +63,7 @@ export default function CommandCentre() {
           <Route path="payments" element={<Payments />} />
           <Route path="emails" element={<Emails />} />
           <Route path="pipeline" element={<PipelineBoard />} />
+          <Route path="handbook" element={<Handbook />} />
           <Route path="playbooks" element={<Playbooks />} />
           <Route path="engagements" element={<Engagements />} />
           <Route path="orders" element={<Engagements />} />
