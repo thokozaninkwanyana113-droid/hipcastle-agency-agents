@@ -12,6 +12,7 @@ import { generalFaqs, serviceFaqs, rand, billingText } from './content.js';
 import { canonicalUrl as siteUrl } from './urls.js';
 import { buildChunks, CATEGORIES } from './kb.js';
 import { CARE, CARE_TERMS } from './care.js';
+import { sitePayloadTag } from './site-payload.js';
 import { serviceMarkdown, serviceSeo } from './service-seo.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -387,7 +388,7 @@ export function renderPage(pathname) {
   const html = template()
     .replace(/<title>[\s\S]*?<\/title>/, '')
     .replace(/<meta name="description"[^>]*>/, '')
-    .replace('<!--app-head-->', renderHead(page))
+    .replace('<!--app-head-->', `${renderHead(page)}\n    ${sitePayloadTag()}`)
     .replace('<!--app-html-->', page.body);
   return { status: page.status, html };
 }

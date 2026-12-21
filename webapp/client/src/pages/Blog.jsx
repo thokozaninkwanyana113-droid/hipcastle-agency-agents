@@ -36,8 +36,8 @@ export default function Blog() {
           </div>
           {loading && !data && <Loader />}
           <ErrorBox error={error} />
-          {showFeatured && <div className="post-featured"><PostCard post={featured} /></div>}
-          <div className="grid grid--3">{(showFeatured ? rest : data ?? []).map((p) => <PostCard key={p.slug} post={p} />)}</div>
+          {showFeatured && <div className="post-featured"><PostCard post={featured} headingLevel={2} /></div>}
+          <div className="grid grid--3">{(showFeatured ? rest : data ?? []).map((p) => <PostCard key={p.slug} post={p} headingLevel={2} />)}</div>
           {data?.length === 0 && <p className="empty">No articles found.</p>}
           <p className="center mt-lg muted small"><a href="/blog/rss.xml">Subscribe via RSS</a></p>
         </div>

@@ -56,7 +56,7 @@ export default function ServiceDetail() {
           </div>
           <div className="grid grid--tiers">{s.tiers.map((t) => <TierCard key={t.id} tier={t} />)}</div>
 
-          <div className="table-wrap mt-lg">
+          <div className="table-wrap mt-lg" tabIndex={0} role="region" aria-label="Package comparison (scrolls sideways on small screens)">
             <table className="compare">
               <caption className="sr-only">Feature comparison</caption>
               <thead><tr><th scope="col">What’s included</th>{s.tiers.map((t) => <th key={t.id} scope="col">{t.name}</th>)}</tr></thead>

@@ -120,6 +120,9 @@ export function createApp() {
   // Built React client with server-rendered SEO head + content snapshot.
   if (hasClientBuild()) {
     app.use('/assets', express.static(resolve(DIST, 'assets'), { maxAge: '1y', immutable: true }));
+    // Brand images and icons rarely change: cache for 30 days (rename the file to roll out a new logo).
+    for (const dir of ['/brand', '/icons']) app.use(dir, express.static(resolve(DIST, dir.slice(1)), { maxAge: '30d' }));
+    app.get('/favicon.svg', (_req, res, next) => { res.set('Cache-Control', 'public, max-age=2592000'); next(); });
     app.use(express.static(DIST, { maxAge: '1h', index: false }));
     app.get(/^(?!\/api).*/, (req, res) => {
       const { status, html } = renderPage(req.path);

@@ -64,7 +64,7 @@ export default function Markdown({ source }) {
       const body = [];
       while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) body.push(cells(lines[i++]));
       out.push(
-        <div key={i} className="table-wrap"><table className="table">
+        <div key={i} className="table-wrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)"><table className="table">
           <thead><tr>{head.map((h, j) => <th key={j}>{inline(h, `${i}-h${j}`)}</th>)}</tr></thead>
           <tbody>{body.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}>{inline(c, `${i}-${k}-${j}`)}</td>)}</tr>)}</tbody>
         </table></div>,
