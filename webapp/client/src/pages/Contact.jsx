@@ -96,12 +96,12 @@ export default function Contact() {
                 <h2 className="h3">Request your free strategy session</h2>
                 {errors._ && <div className="alert alert--error" role="alert">{errors._}</div>}
                 <div className="form__row">
-                  <Field label="Full name *" error={errors.name}><input className="input" value={form.name} onChange={set('name')} required autoComplete="name" /></Field>
+                  <Field label="Full name *" error={errors.name}><input className="input" type="text" value={form.name} onChange={set('name')} required autoComplete="name" /></Field>
                   <Field label="Email *" error={errors.email}><input className="input" type="email" value={form.email} onChange={set('email')} required autoComplete="email" /></Field>
                 </div>
                 <div className="form__row">
                   <Field label="Mobile number" error={errors.phone}><input className="input" type="tel" placeholder="082 123 4567" value={form.phone} onChange={set('phone')} autoComplete="tel" /></Field>
-                  <Field label="Business name" error={errors.company}><input className="input" value={form.company} onChange={set('company')} autoComplete="organization" /></Field>
+                  <Field label="Business name" error={errors.company}><input className="input" type="text" value={form.company} onChange={set('company')} autoComplete="organization" /></Field>
                 </div>
                 <div className="form__row">
                   <Field label="Service you’re interested in" error={errors.service}>

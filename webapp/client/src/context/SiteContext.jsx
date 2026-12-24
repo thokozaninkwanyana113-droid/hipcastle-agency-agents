@@ -9,9 +9,14 @@ const FALLBACK = {
 };
 const SiteContext = createContext(FALLBACK);
 
+// The server embeds the public settings in the page (<script type="application/json" id="hc-site">), so the
+// first render already has the announcement bar and contact details — no layout shift when /api/site arrives.
+const EMBEDDED = (() => { try { return JSON.parse(document.getElementById('hc-site')?.textContent || '{}'); } catch { return {}; } })();
+
 export function SiteProvider({ children }) {
   const { data, reload } = useFetch('/site');
-  if (data?.site_url) setSiteUrl(data.site_url);
-  return <SiteContext.Provider value={{ ...FALLBACK, ...data, reloadSite: reload }}>{children}</SiteContext.Provider>;
+  const site = { ...FALLBACK, ...EMBEDDED, ...data };
+  if (site.site_url) setSiteUrl(site.site_url);
+  return <SiteContext.Provider value={{ ...site, reloadSite: reload }}>{children}</SiteContext.Provider>;
 }
 export const useSite = () => useContext(SiteContext);

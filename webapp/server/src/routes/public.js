@@ -19,6 +19,7 @@ import { serviceSeo } from '../service-seo.js';
 import { attributionFrom, classify, isBot, track } from '../analytics.js';
 import { guardFields } from '../guard.js';
 import { canonicalUrl } from '../urls.js';
+import { sitePayload } from '../site-payload.js';
 
 const REPO_ROOT = process.env.AGENTS_ROOT || resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const r = Router();
@@ -112,7 +113,7 @@ r.post('/testimonials', botCheck('review'), body(z.object({
 });
 
 // ---- Site-wide public data -----------------------------------------------------------
-r.get('/site', (_req, res) => res.json({ ...publicSettings(), site_url: canonicalUrl(), payment_methods: availableGateways(), provinces: PROVINCES, turnstile_site_key: turnstileSiteKey() }));
+r.get('/site', (_req, res) => res.json(sitePayload()));
 r.get('/faqs', (_req, res) => res.json(generalFaqs()));
 
 // ---- Blog ----------------------------------------------------------------------------
